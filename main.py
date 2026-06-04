@@ -7,7 +7,7 @@ from summarizer import AudioSummarizer
 def main():
     # Параметры модели
     summarizer = AudioSummarizer(
-        beta=[0.2, 0.25, 0.3, -0.15],  # pitch_std, volume_std, pause_duration, tempo_std
+        beta=[0.3, 0.3, 0.2, -0.35],  # pitch_std, volume_std, pause_duration, tempo_std
         lambd=0.5,  # вес аномалии
         delta=0.1,  # сила позиционного эффекта
         theta=0.6,  # коэффициент подавления избыточности
