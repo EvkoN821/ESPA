@@ -15,6 +15,7 @@
 |iterative_selection.py	|итеративный отбор предложений|
 |summarizer.py	|главный класс конвейера AudioSummarizer|
 |batch_process.py	|пакетная обработка аудиофайлов|
+|weight_optimizer.py | настройка вес. коэф. с помощью RL |
 |app.py	|веб-интерфейс на Gradio|
 |main.py	|скрипт командной строки|
 ---
