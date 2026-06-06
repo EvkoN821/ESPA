@@ -47,41 +47,45 @@ def segment_sentences(transcription_result: dict) -> list:
     Returns:
         список предложений с временными метками
     """
-    segments = transcription_result["segments"]
+    # Получаем полный текст и разбиваем на предложения
+    full_text = transcription_result["text"]
+    sentences = sent_tokenize(full_text)
+    
+    # Собираем все слова из всех сегментов
+    all_words = []
+    for seg in transcription_result["segments"]:
+        all_words.extend(seg.get("words", []))
+    
     sentences_with_time = []
-
-    for seg in segments:
-        text = seg["text"]
-        sentences = sent_tokenize(text)
-
-        if len(sentences) == 1:
+    i = -1
+    
+    for sen in sentences:
+        lsen = sen.split()
+        if not lsen:
+            continue
+        
+        i += 1
+        start_ind = i
+        i += len(lsen) - 1
+        end_ind = i
+        
+        if end_ind >= len(all_words):
+            end_ind = len(all_words) - 1
+        
+        if start_ind < len(all_words) and end_ind < len(all_words):
+            # Находим слова, попадающие в этот диапазон
+            sent_words = []
+            start_time = all_words[start_ind]["start"]
+            end_time = all_words[end_ind]["end"]
+            
+            for w in all_words[start_ind:end_ind + 1]:
+                sent_words.append(w)
+            
             sentences_with_time.append({
-                "text": sentences[0],
-                "start": seg["start"],
-                "end": seg["end"],
-                "words": seg.get("words", [])
+                "text": sen,
+                "start": start_time,
+                "end": end_time,
+                "words": sent_words
             })
-        else:
-            duration = seg["end"] - seg["start"]
-            char_len = len(text)
-            pos = 0
-
-            for sent in sentences:
-                sent_len = len(sent)
-                start_time = seg["start"] + (pos / char_len) * duration
-                end_time = seg["start"] + ((pos + sent_len) / char_len) * duration
-
-                sent_words = []
-                for w in seg.get("words", []):
-                    if start_time <= w.get("end", start_time) <= end_time:
-                        sent_words.append(w)
-
-                sentences_with_time.append({
-                    "text": sent,
-                    "start": start_time,
-                    "end": end_time,
-                    "words": sent_words
-                })
-                pos += sent_len + 1
-
+    
     return sentences_with_time
